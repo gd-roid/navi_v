@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NAVI Project - Valuing my Choices</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --navy: #0d1b2a;
+    --navy2: #1b2d42;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --cream2: #ede6d6;
+    --red: #c0392b;
+    --green: #1e7c4b;
+    --warn: #e67e22;
+    --shadow: 0 4px 24px rgba(13,27,42,0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--cream);
+    font-family: 'Noto Sans KR', sans-serif;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--navy);
+    padding: 36px 24px 28px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 18px,
+      rgba(201,168,76,0.06) 18px,
+      rgba(201,168,76,0.06) 19px
+    );
+  }
+  .header-inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-name-wrap {
+    background: var(--cream);
+    border-radius: 12px;
+    padding: 10px 24px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+    display: inline-block;
+  }
+  .logo-name {
+    height: 80px;
+    width: auto;
+    display: block;
+  }
+
+  /* 진로 가치 투자하기 제목 */
+  .header-main-title {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: 0.06em;
+    line-height: 1.2;
+  }
+
+  .logo-value {
+    height: 250px;
+    width: auto;
+    display: block;
+  }
+  .gold-line {
+    width: 60px; height: 2px;
+    background: var(--gold);
+    margin: 4px auto 0;
+  }
+
+  /* STICKY STATUS BAR */
+  .status-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--navy2);
+    padding: 10px 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 3px 16px rgba(13,27,42,0.22);
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(201,168,76,0.25);
+    border-radius: 999px;
+    padding: 5px 16px;
+    font-size: 0.82rem;
+    color: var(--cream);
+    font-weight: 400;
+    letter-spacing: 0.03em;
+  }
+  .stat-pill span {
+    color: var(--gold-light);
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  .stat-pill.over-limit {
+    border-color: var(--red);
+    background: rgba(192,57,43,0.18);
+  }
+  .stat-pill.over-limit span { color: #ff7675; }
+
+  /* GUIDE */
+  .guide {
+    max-width: 860px;
+    margin: 28px auto 0;
+    padding: 0 20px;
+  }
+  .guide-box {
+    background: var(--navy);
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 14px 20px;
+    color: var(--cream);
+    font-size: 0.88rem;
+    line-height: 1.8;
+  }
+  .guide-box strong { color: var(--gold-light); }
+
+  /* GRID */
+  .grid-wrap {
+    max-width: 960px;
+    margin: 28px auto 40px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  /* VALUE CARD */
+  .value-card {
+    background: #fff;
+    border: 1.5px solid #e0d9cc;
+    border-radius: 12px;
+    padding: 18px 18px 16px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+    position: relative;
+  }
+  .value-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(13,27,42,0.16);
+  }
+  .value-card.active {
+    border-color: var(--gold);
+    box-shadow: 0 4px 20px rgba(201,168,76,0.22);
+  }
+  .value-card.duplicate-warn {
+    border-color: var(--warn);
+    box-shadow: 0 4px 20px rgba(230,126,34,0.22);
+  }
+  .card-num {
+    position: absolute;
+    top: 12px; right: 14px;
+    font-size: 0.72rem;
+    color: #aaa;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.12rem;
+    color: var(--navy);
+    margin-bottom: 4px;
+  }
+  .card-desc {
+    font-size: 0.78rem;
+    color: #888;
+    line-height: 1.5;
+    margin-bottom: 14px;
+  }
+  .slider-wrap { position: relative; }
+  .slider-value-display {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 6px;
+  }
+  .slider-value-display.zero { color: #bbb; font-weight: 400; }
+  .warn-badge {
+    display: inline-block;
+    background: var(--warn);
+    color: #fff;
+    font-size: 0.68rem;
+    border-radius: 4px;
+    padding: 1px 7px;
+    margin-left: 8px;
+    vertical-align: middle;
+    font-weight: 700;
+  }
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 99px;
+    background: #e5dfd3;
+    outline: none;
+    cursor: pointer;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--gold);
+    border: 2.5px solid var(--navy);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    transition: transform 0.15s;
+  }
+  input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+  input[type=range].active-slider { background: linear-gradient(to right, var(--gold) 0%, var(--gold) var(--pct), #e5dfd3 var(--pct), #e5dfd3 100%); }
+  .tick-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.62rem;
+    color: #bbb;
+    margin-top: 4px;
+    padding: 0 1px;
+  }
+
+  /* ACTIONS */
+  .actions {
+    max-width: 960px;
+    margin: 0 auto 60px;
+    padding: 0 20px;
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    font-family: 'Noto Sans KR', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: 14px 40px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.06em;
+    transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+  }
+  .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.15); }
+  .btn-primary {
+    background: var(--gold);
+    color: var(--navy);
+  }
+  .btn-primary:disabled {
+    background: #ccc;
+    color: #888;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+  .btn-reset {
+    background: transparent;
+    color: var(--navy);
+    border: 2px solid var(--navy2);
+  }
+
+  /* ERROR MSG */
+  .error-msg {
+    max-width: 860px;
+    margin: -10px auto 18px;
+    padding: 0 20px;
+    text-align: center;
+    color: var(--red);
+    font-size: 0.88rem;
+    font-weight: 700;
+    min-height: 22px;
+    transition: opacity 0.3s;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(13,27,42,0.78);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--cream);
+    border-radius: 16px;
+    width: 100%;
+    max-width: 580px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 20px 80px rgba(0,0,0,0.4);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn {
+    from { opacity: 0; transform: translateY(30px) scale(0.97); }
+    to   { opacity: 1; transform: translateY(0)    scale(1); }
+  }
+  .modal-header {
+    background: var(--navy);
+    padding: 24px 28px 20px;
+    border-radius: 16px 16px 0 0;
+    text-align: center;
+  }
+  .modal-title {
+    font-family: 'Playfair Display', serif;
+    color: var(--gold);
+    font-size: 1.5rem;
+  }
+  .modal-subtitle { color: rgba(245,240,232,0.65); font-size: 0.83rem; margin-top: 4px; }
+  .modal-body { padding: 24px 28px; }
+  .result-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .result-rank {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--gold);
+    font-family: 'Playfair Display', serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .result-rank.gold-rank { background: var(--gold); color: var(--navy); }
+  .result-rank.silver-rank { background: #aaa; color: #fff; }
+  .result-rank.bronze-rank { background: #c07840; color: #fff; }
+  .result-info { flex: 1; min-width: 0; }
+  .result-name { font-weight: 700; color: var(--navy); font-size: 0.95rem; }
+  .result-bar-wrap { height: 8px; background: #e5dfd3; border-radius: 99px; margin-top: 4px; overflow: hidden; }
+  .result-bar {
+    height: 100%; border-radius: 99px;
+    background: var(--gold);
+    width: 0;
+    transition: width 0.8s cubic-bezier(.4,0,.2,1);
+  }
+  .result-amount {
+    font-weight: 700;
+    color: var(--navy);
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+  .modal-close {
+    display: block;
+    margin: 8px auto 0;
+    background: var(--navy);
+    color: var(--cream);
+    border: none;
+    border-radius: 8px;
+    padding: 11px 36px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    transition: background 0.15s;
+  }
+  .modal-close:hover { background: var(--navy2); }
+
+  /* TOTAL SUMMARY IN MODAL */
+  .modal-total {
+    background: var(--navy);
+    color: var(--cream);
+    border-radius: 8px;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-total strong { color: var(--gold-light); font-size: 1rem; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-inner">
+
+    <!-- name.png 로고 (밝은 배경) -->
+    <div class="logo-name-wrap">
+      <img src="name.png" alt="NAVI Project" class="logo-name" />
+    </div>
+
+    <!-- 진로 가치 투자하기 제목 -->
+    <div class="header-main-title">진로 가치 투자하기</div>
+
+    <!-- value.png 로고 -->
+    <img src="value.png" alt="Valuing My Choices" class="logo-value" />
+
+    <div class="gold-line"></div>
+  </div>
+</div>
+
+<!-- STICKY STATUS BAR -->
+<div class="status-bar" id="statusBar">
+  <div class="stat-pill" id="statCount">투자한 항목 <span id="countVal">0</span> / 16개</div>
+  <div class="stat-pill" id="statTotal">총 투자 금액 <span id="totalVal">0만원</span></div>
+  <div class="stat-pill" id="statRemain">잔여 예산 <span id="remainVal">1,000만원</span></div>
+  <div class="stat-pill" id="statDup">동일 금액 최대 <span id="dupVal">0</span>쌍</div>
+</div>
+
+<!-- GUIDE -->
+<div class="guide">
+  <div class="guide-box">
+    <strong>투자 규칙</strong><br>
+    1. 총 예산은 <strong>1,000만원 이내</strong>로 제한됩니다.<br>
+    2. 최소 <strong>5개 이상</strong>의 가치에 금액을 입력해야 합니다.<br>
+    3. 동일한 금액으로 투자하는 항목은 <strong>최대 2개</strong>까지 가능합니다.<br>
+    4. 금액은 <strong>50만원 단위</strong>로 0 ~ 500만원 사이에서 입력하세요.
+  </div>
+</div>
+
+<!-- VALUE CARDS GRID -->
+<div class="grid-wrap" id="gridWrap"></div>
+
+<!-- ERROR MESSAGE -->
+<div class="error-msg" id="errorMsg"></div>
+
+<!-- ACTION BUTTONS -->
+<div class="actions">
+  <button class="btn btn-primary" id="btnResult" onclick="showResult()">결과 보기</button>
+  <button class="btn btn-reset" onclick="resetAll()">초기화</button>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">나의 가치 투자 결과</div>
+      <div class="modal-subtitle">투자 금액이 높은 순서로 정렬되었습니다</div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-total">
+        <span>총 투자 금액</span>
+        <strong id="modalTotal">-</strong>
+      </div>
+      <div id="resultList"></div>
+      <button class="modal-close" onclick="closeModal()">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const VALUES = [
+  { name: "안정성",      desc: "안정적으로 오래 일하는 것" },
+  { name: "보수",        desc: "일을 통해 충분한 수입을 얻는 것" },
+  { name: "일과 삶의 균형", desc: "일과 개인 생활의 균형을 이루는 것" },
+  { name: "즐거움",      desc: "일을 하며 즐거움과 흥미를 느끼는 것" },
+  { name: "대인관계",    desc: "사람들과 잘 어울리며 함께 일하는 것" },
+  { name: "자기 계발",   desc: "자신의 능력을 발전시키고 성장하는 것" },
+  { name: "도전성",      desc: "새로운 일에 도전하며 성장하는 것" },
+  { name: "리더십",      desc: "사람들을 이끌고 함께 목표를 이루는 것" },
+  { name: "사회적 기여", desc: "사회와 사람들에게 도움을 주는 것" },
+  { name: "성취",        desc: "목표를 이루고 성공을 경험하는 것" },
+  { name: "사회적 인정", desc: "다른 사람에게 인정받고 존중받는 것" },
+  { name: "자율성",      desc: "스스로 결정하고 선택하며 일하는 것" },
+  { name: "근무환경",    desc: "쾌적하고 안전한 환경에서 일하는 것" },
+  { name: "책임",        desc: "맡은 일을 끝까지 성실하게 해내는 것" },
+  { name: "창의성",      desc: "새로운 생각과 아이디어를 만드는 것" },
+  { name: "정직",        desc: "진실하고 솔직하게 행동하는 것" },
+];
+
+const BUDGET = 1000;
+const STEP = 50;
+const MAX = 500;
+
+let sliders = [];
+
+function buildCards() {
+  const grid = document.getElementById('gridWrap');
+  grid.innerHTML = '';
+  sliders = [];
+  VALUES.forEach((v, i) => {
+    const card = document.createElement('div');
+    card.className = 'value-card';
+    card.id = `card-${i}`;
+    card.innerHTML = `
+      <span class="card-num">${String(i+1).padStart(2,'0')}</span>
+      <div class="card-name">${v.name}</div>
+      <div class="card-desc">${v.desc}</div>
+      <div class="slider-wrap">
+        <div class="slider-value-display zero" id="disp-${i}">0만원</div>
+        <input type="range" id="slider-${i}" min="0" max="${MAX}" step="${STEP}" value="0"
+          oninput="onSlide(${i})" />
+        <div class="tick-labels">
+          <span>0</span><span>100</span><span>200</span><span>300</span><span>400</span><span>500</span>
+        </div>
+      </div>
+    `;
+    grid.appendChild(card);
+    sliders.push(document.getElementById(`slider-${i}`));
+  });
+  updateStatus();
+}
+
+function getValues() {
+  return sliders.map(s => parseInt(s.value));
+}
+
+function onSlide(i) {
+  const vals = getValues();
+  const total = vals.reduce((a, b) => a + b, 0);
+
+  if (total > BUDGET) {
+    const otherSum = vals.reduce((a, b, idx) => idx === i ? a : a + b, 0);
+    const allowed = Math.max(0, BUDGET - otherSum);
+    const snapped = Math.floor(allowed / STEP) * STEP;
+    sliders[i].value = snapped;
+  }
+
+  updateDisplay();
+  updateStatus();
+}
+
+function updateDisplay() {
+  const vals = getValues();
+  const freq = {};
+  vals.forEach(v => { if (v > 0) freq[v] = (freq[v] || 0) + 1; });
+
+  vals.forEach((v, i) => {
+    const disp = document.getElementById(`disp-${i}`);
+    const card = document.getElementById(`card-${i}`);
+    const slider = sliders[i];
+
+    disp.textContent = v === 0 ? '0만원' : `${v.toLocaleString()}만원`;
+    disp.className = 'slider-value-display' + (v === 0 ? ' zero' : '');
+
+    const existing = disp.querySelector('.warn-badge');
+    if (existing) existing.remove();
+    if (v > 0 && freq[v] > 2) {
+      const badge = document.createElement('span');
+      badge.className = 'warn-badge';
+      badge.textContent = '중복 초과';
+      disp.appendChild(badge);
+    }
+
+    const pct = (v / MAX) * 100;
+    if (v > 0) {
+      slider.classList.add('active-slider');
+      slider.style.setProperty('--pct', pct + '%');
+    } else {
+      slider.classList.remove('active-slider');
+      slider.style.removeProperty('--pct');
+    }
+
+    card.className = 'value-card' +
+      (v > 0 && freq[v] > 2 ? ' duplicate-warn' : v > 0 ? ' active' : '');
+  });
+}
+
+function updateStatus() {
+  const vals = getValues();
+  const total = vals.reduce((a, b) => a + b, 0);
+  const count = vals.filter(v => v > 0).length;
+  const remain = BUDGET - total;
+
+  const freq = {};
+  vals.forEach(v => { if (v > 0) freq[v] = (freq[v] || 0) + 1; });
+  let dupPairs = 0;
+  Object.values(freq).forEach(f => { if (f >= 2) dupPairs++; });
+
+  document.getElementById('countVal').textContent = count;
+  document.getElementById('totalVal').textContent = total.toLocaleString() + '만원';
+  document.getElementById('remainVal').textContent = remain.toLocaleString() + '만원';
+  document.getElementById('dupVal').textContent = dupPairs;
+
+  const totalPill = document.getElementById('statTotal');
+  const remainPill = document.getElementById('statRemain');
+  if (total >= BUDGET) {
+    totalPill.classList.add('over-limit');
+    remainPill.classList.add('over-limit');
+  } else {
+    totalPill.classList.remove('over-limit');
+    remainPill.classList.remove('over-limit');
+  }
+
+  const btnResult = document.getElementById('btnResult');
+  btnResult.disabled = total > BUDGET;
+
+  updateDisplay();
+}
+
+function showResult() {
+  const vals = getValues();
+  const total = vals.reduce((a, b) => a + b, 0);
+  const count = vals.filter(v => v > 0).length;
+
+  let err = '';
+  if (total > BUDGET) {
+    err = `총 투자 금액이 ${BUDGET.toLocaleString()}만원을 초과했습니다. 금액을 줄여주세요.`;
+  } else if (count < 5) {
+    err = `최소 5개 이상의 가치에 금액을 입력해야 합니다. (현재 ${count}개)`;
+  } else {
+    const freq = {};
+    vals.forEach(v => { if (v > 0) freq[v] = (freq[v] || 0) + 1; });
+    const overDup = Object.entries(freq).filter(([k, f]) => f > 2);
+    if (overDup.length > 0) {
+      const names = overDup.map(([k]) => `${Number(k).toLocaleString()}만원`).join(', ');
+      err = `동일 금액(${names}) 투자 항목이 3개 이상입니다. 최대 2개까지만 가능합니다.`;
+    }
+  }
+
+  const errEl = document.getElementById('errorMsg');
+  if (err) {
+    errEl.textContent = err;
+    errEl.style.opacity = '1';
+    return;
+  }
+  errEl.textContent = '';
+
+  const items = VALUES.map((v, i) => ({ name: v.name, amount: vals[i] }))
+    .filter(x => x.amount > 0)
+    .sort((a, b) => b.amount - a.amount);
+
+  const maxAmt = items[0].amount;
+  document.getElementById('modalTotal').textContent = total.toLocaleString() + '만원';
+
+  const list = document.getElementById('resultList');
+  list.innerHTML = '';
+  items.forEach((item, idx) => {
+    const rankClass = idx === 0 ? 'gold-rank' : idx === 1 ? 'silver-rank' : idx === 2 ? 'bronze-rank' : '';
+    const div = document.createElement('div');
+    div.className = 'result-item';
+    div.innerHTML = `
+      <div class="result-rank ${rankClass}">${idx + 1}</div>
+      <div class="result-info">
+        <div class="result-name">${item.name}</div>
+        <div class="result-bar-wrap">
+          <div class="result-bar" id="bar-${idx}" style="width:0%"></div>
+        </div>
+      </div>
+      <div class="result-amount">${item.amount.toLocaleString()}만원</div>
+    `;
+    list.appendChild(div);
+  });
+
+  document.getElementById('modalOverlay').classList.add('open');
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      items.forEach((item, idx) => {
+        const pct = (item.amount / maxAmt) * 100;
+        const bar = document.getElementById(`bar-${idx}`);
+        if (bar) {
+          bar.style.transitionDelay = (idx * 0.06) + 's';
+          bar.style.width = pct + '%';
+        }
+      });
+    });
+  });
+}
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+}
+
+function resetAll() {
+  sliders.forEach(s => { s.value = 0; });
+  document.getElementById('errorMsg').textContent = '';
+  document.getElementById('btnResult').disabled = false;
+  updateStatus();
+}
+
+document.getElementById('modalOverlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+buildCards();
+</script>
+</body>
+</html>
